@@ -247,7 +247,29 @@ export const dataService = {
   // PRODUCTS CRUD (HYBRID)
   // ==========================================
   getProducts: () => {
-    return getStoredData(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+    const stored = getStoredData(STORAGE_KEYS.PRODUCTS, null);
+    if (!stored || !Array.isArray(stored)) {
+      setStoredData(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
+      return INITIAL_PRODUCTS;
+    }
+    const storedMap = new Map(stored.map(p => [p.id, p]));
+    let hasChanges = false;
+    INITIAL_PRODUCTS.forEach(initP => {
+      if (!storedMap.has(initP.id)) {
+        stored.push(initP);
+        hasChanges = true;
+      } else {
+        const current = storedMap.get(initP.id);
+        if (initP.image && initP.image.startsWith('/assets/products/') && current.image !== initP.image) {
+          current.image = initP.image;
+          hasChanges = true;
+        }
+      }
+    });
+    if (hasChanges) {
+      setStoredData(STORAGE_KEYS.PRODUCTS, stored);
+    }
+    return stored;
   },
 
   saveProduct: async (product) => {
@@ -439,7 +461,29 @@ export const dataService = {
   // REAL PROJECTS / OBRAS
   // ==========================================
   getProjects: () => {
-    return getStoredData(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
+    const stored = getStoredData(STORAGE_KEYS.PROJECTS, null);
+    if (!stored || !Array.isArray(stored)) {
+      setStoredData(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
+      return INITIAL_PROJECTS;
+    }
+    const storedMap = new Map(stored.map(p => [p.id, p]));
+    let hasChanges = false;
+    INITIAL_PROJECTS.forEach(initP => {
+      if (!storedMap.has(initP.id)) {
+        stored.push(initP);
+        hasChanges = true;
+      } else {
+        const current = storedMap.get(initP.id);
+        if (initP.image && initP.image.startsWith('/assets/products/') && current.image !== initP.image) {
+          current.image = initP.image;
+          hasChanges = true;
+        }
+      }
+    });
+    if (hasChanges) {
+      setStoredData(STORAGE_KEYS.PROJECTS, stored);
+    }
+    return stored;
   },
 
   saveProject: async (project) => {

@@ -87,7 +87,7 @@ export const Hero = ({ setActiveTab }) => {
             <div className="visual-card-wrapper">
               <div className="visual-image-frame">
                 <img 
-                  src="/assets/images/hero-smart-home.jpg" 
+                  src="/assets/products/jjtech-brand-security-slate.jpg" 
                   alt="JJ Tech Tu Hogar Inteligente Comenzó Aquí" 
                   className="hero-main-img"
                 />

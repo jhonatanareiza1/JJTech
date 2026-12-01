@@ -68,7 +68,7 @@ export const ProjectGallery = ({ setActiveTab }) => {
       const matchType = selectedType === 'all' || p.category === selectedType;
       return matchZone && matchType;
     });
-  }, [selectedZone, selectedType]);
+  }, [projects, selectedZone, selectedType]);
 
   const toggleFaq = (id) => {
     soundFx.playSwitch(650);
@@ -119,6 +119,24 @@ export const ProjectGallery = ({ setActiveTab }) => {
                 Llanogrande / Rionegro
               </button>
               <button 
+                className={`f-chip ${selectedZone === 'envigado' ? 'active' : ''}`}
+                onClick={() => setSelectedZone('envigado')}
+              >
+                Envigado
+              </button>
+              <button 
+                className={`f-chip ${selectedZone === 'sabaneta' ? 'active' : ''}`}
+                onClick={() => setSelectedZone('sabaneta')}
+              >
+                Sabaneta
+              </button>
+              <button 
+                className={`f-chip ${selectedZone === 'oriente' ? 'active' : ''}`}
+                onClick={() => setSelectedZone('oriente')}
+              >
+                Las Palmas
+              </button>
+              <button 
                 className={`f-chip ${selectedZone === 'laureles' ? 'active' : ''}`}
                 onClick={() => setSelectedZone('laureles')}
               >
@@ -140,7 +158,7 @@ export const ProjectGallery = ({ setActiveTab }) => {
                 className={`f-chip ${selectedType === 'cine' ? 'active' : ''}`}
                 onClick={() => setSelectedType('cine')}
               >
-                Cine & Taluha Home
+                Cine, Gaming & Audio
               </button>
               <button 
                 className={`f-chip ${selectedType === 'seguridad' ? 'active' : ''}`}
@@ -153,6 +171,12 @@ export const ProjectGallery = ({ setActiveTab }) => {
                 onClick={() => setSelectedType('domotica')}
               >
                 Domótica & Confort
+              </button>
+              <button 
+                className={`f-chip ${selectedType === 'cortinas' ? 'active' : ''}`}
+                onClick={() => setSelectedType('cortinas')}
+              >
+                Cortinas Motorizadas
               </button>
             </div>
           </div>
