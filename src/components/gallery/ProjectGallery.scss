@@ -101,7 +101,8 @@
       border-color: rgba(0, 229, 255, 0.35);
 
       .project-card-image-wrap {
-        img {
+        img,
+        video {
           transform: scale(1.05);
         }
 
@@ -121,11 +122,14 @@
         height: 240px;
       }
 
-      img {
+      img,
+      video,
+      .media-video-frame {
         width: 100%;
         height: 100%;
         object-fit: cover;
         transition: transform $transition-slow;
+        border: 0;
       }
 
       .project-badge-pill {

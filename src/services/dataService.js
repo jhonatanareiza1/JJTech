@@ -79,6 +79,37 @@ const sanitizeForFirestore = (obj) => {
   return clean;
 };
 
+const mergeCatalogSeed = (currentList, seedList, v2AnchorIds = []) => {
+  const list = Array.isArray(currentList) ? [...currentList] : [];
+  const existingMap = new Map(list.map((item, idx) => [item.id, idx]));
+  const shouldInsertMissing = v2AnchorIds.length === 0 || !list.some(item => v2AnchorIds.includes(item.id));
+  const updatedCloudItems = [];
+  let hasChanges = false;
+
+  seedList.forEach((seedItem) => {
+    const existingIdx = existingMap.get(seedItem.id);
+    if (existingIdx === undefined) {
+      if (shouldInsertMissing) {
+        list.push(seedItem);
+        updatedCloudItems.push(seedItem);
+        hasChanges = true;
+      }
+    } else {
+      const current = list[existingIdx];
+      const isLegacyImage = typeof current.image === 'string' && current.image.startsWith('/assets/images/');
+      const hasNewProductImage = typeof seedItem.image === 'string' && seedItem.image.startsWith('/assets/products/');
+      if (isLegacyImage && hasNewProductImage) {
+        const upgraded = { ...current, ...seedItem };
+        list[existingIdx] = upgraded;
+        updatedCloudItems.push(upgraded);
+        hasChanges = true;
+      }
+    }
+  });
+
+  return { merged: list, hasChanges, updatedCloudItems };
+};
+
 export const dataService = {
   isCloudActive: () => isFirebaseConnected,
 
@@ -91,6 +122,21 @@ export const dataService = {
     }
 
     const unsubscribers = [];
+    let syncedSeedProducts = false;
+    let syncedSeedProjects = false;
+
+    const syncBatchItems = async (collectionName, items) => {
+      if (!items || items.length === 0) return;
+      try {
+        const batch = writeBatch(db);
+        items.forEach(item => {
+          batch.set(doc(db, collectionName, item.id), sanitizeForFirestore(item), { merge: true });
+        });
+        await batch.commit();
+      } catch (err) {
+        console.warn(`Aviso al sincronizar ${collectionName} en Firestore:`, err.message);
+      }
+    };
 
     try {
       // 1. Productos en Tiempo Real
@@ -99,8 +145,13 @@ export const dataService = {
         if (!snapshot.empty) {
           const cloudProducts = [];
           snapshot.forEach(docSnap => cloudProducts.push({ id: docSnap.id, ...docSnap.data() }));
-          setStoredData(STORAGE_KEYS.PRODUCTS, cloudProducts);
-          onUpdateCallback({ products: cloudProducts });
+          const { merged, updatedCloudItems } = mergeCatalogSeed(cloudProducts, INITIAL_PRODUCTS, ['prod-cort-04', 'prod-ent-04', 'prod-seg-04']);
+          setStoredData(STORAGE_KEYS.PRODUCTS, merged);
+          onUpdateCallback({ products: merged });
+          if (!syncedSeedProducts && updatedCloudItems.length > 0) {
+            syncedSeedProducts = true;
+            syncBatchItems(COLLECTIONS.PRODUCTS, updatedCloudItems);
+          }
         } else {
           // Si la base en la nube está vacía, sembramos el catálogo inicial JJ Tech
           dataService.seedCloudIfEmpty();
@@ -116,8 +167,16 @@ export const dataService = {
         if (!snapshot.empty) {
           const cloudProjects = [];
           snapshot.forEach(docSnap => cloudProjects.push({ id: docSnap.id, ...docSnap.data() }));
-          setStoredData(STORAGE_KEYS.PROJECTS, cloudProjects);
-          onUpdateCallback({ projects: cloudProjects });
+          const { merged, updatedCloudItems } = mergeCatalogSeed(cloudProjects, INITIAL_PROJECTS, ['proj-05', 'proj-06']);
+          setStoredData(STORAGE_KEYS.PROJECTS, merged);
+          onUpdateCallback({ projects: merged });
+          if (!syncedSeedProjects && updatedCloudItems.length > 0) {
+            syncedSeedProjects = true;
+            syncBatchItems(COLLECTIONS.PROJECTS, updatedCloudItems);
+          }
+        } else if (!syncedSeedProjects) {
+          syncedSeedProjects = true;
+          syncBatchItems(COLLECTIONS.PROJECTS, INITIAL_PROJECTS);
         }
       }, (error) => {
         console.warn("Firestore snapshot projects warning:", error.message);
@@ -252,24 +311,11 @@ export const dataService = {
       setStoredData(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
       return INITIAL_PRODUCTS;
     }
-    const storedMap = new Map(stored.map(p => [p.id, p]));
-    let hasChanges = false;
-    INITIAL_PRODUCTS.forEach(initP => {
-      if (!storedMap.has(initP.id)) {
-        stored.push(initP);
-        hasChanges = true;
-      } else {
-        const current = storedMap.get(initP.id);
-        if (initP.image && initP.image.startsWith('/assets/products/') && current.image !== initP.image) {
-          current.image = initP.image;
-          hasChanges = true;
-        }
-      }
-    });
+    const { merged, hasChanges } = mergeCatalogSeed(stored, INITIAL_PRODUCTS, ['prod-cort-04', 'prod-ent-04', 'prod-seg-04']);
     if (hasChanges) {
-      setStoredData(STORAGE_KEYS.PRODUCTS, stored);
+      setStoredData(STORAGE_KEYS.PRODUCTS, merged);
     }
-    return stored;
+    return merged;
   },
 
   saveProduct: async (product) => {
@@ -466,24 +512,11 @@ export const dataService = {
       setStoredData(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
       return INITIAL_PROJECTS;
     }
-    const storedMap = new Map(stored.map(p => [p.id, p]));
-    let hasChanges = false;
-    INITIAL_PROJECTS.forEach(initP => {
-      if (!storedMap.has(initP.id)) {
-        stored.push(initP);
-        hasChanges = true;
-      } else {
-        const current = storedMap.get(initP.id);
-        if (initP.image && initP.image.startsWith('/assets/products/') && current.image !== initP.image) {
-          current.image = initP.image;
-          hasChanges = true;
-        }
-      }
-    });
+    const { merged, hasChanges } = mergeCatalogSeed(stored, INITIAL_PROJECTS, ['proj-05', 'proj-06']);
     if (hasChanges) {
-      setStoredData(STORAGE_KEYS.PROJECTS, stored);
+      setStoredData(STORAGE_KEYS.PROJECTS, merged);
     }
-    return stored;
+    return merged;
   },
 
   saveProject: async (project) => {

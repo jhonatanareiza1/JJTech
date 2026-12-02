@@ -23,6 +23,7 @@ import { COMPANY_INFO } from '../../config/constants';
 import { formatCOP } from '../../utils/formatters';
 import { soundFx } from '../../utils/audioSynth';
 import { useData } from '../../context/DataContext';
+import { MediaDisplay } from '../common/MediaDisplay';
 import './ProjectGallery.scss';
 
 export const ProjectGallery = ({ setActiveTab }) => {
@@ -187,7 +188,7 @@ export const ProjectGallery = ({ setActiveTab }) => {
           {filteredProjects.map((proj) => (
             <div key={proj.id} className="project-showcase-card glass-card">
               <div className="project-card-image-wrap" onClick={() => setActiveProjectModal(proj)}>
-                <img src={proj.image} alt={proj.title} />
+                <MediaDisplay src={proj.image} video={proj.video} alt={proj.title} />
                 <span className="project-badge-pill">{proj.categoryLabel}</span>
                 <span className="project-zone-pill">📍 {proj.location}</span>
                 <div className="card-hover-preview">
@@ -247,7 +248,13 @@ export const ProjectGallery = ({ setActiveTab }) => {
               </div>
 
               <div className="proj-modal-body">
-                <img src={activeProjectModal.image} alt={activeProjectModal.title} className="proj-modal-banner" />
+                <MediaDisplay
+                  src={activeProjectModal.image}
+                  video={activeProjectModal.video}
+                  alt={activeProjectModal.title}
+                  className="proj-modal-banner"
+                  showControls
+                />
                 <h4>{activeProjectModal.headline}</h4>
                 <p className="full-desc">{activeProjectModal.description}</p>
 

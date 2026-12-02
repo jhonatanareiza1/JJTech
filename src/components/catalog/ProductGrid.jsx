@@ -18,6 +18,7 @@ import { useData } from '../../context/DataContext';
 import { useCart } from '../../context/CartContext';
 import { PRODUCT_CATEGORIES } from '../../config/constants';
 import { formatCOP } from '../../utils/formatters';
+import { MediaDisplay } from '../common/MediaDisplay';
 import './ProductGrid.scss';
 
 export const ProductGrid = ({ setActiveTab }) => {
@@ -135,9 +136,9 @@ export const ProductGrid = ({ setActiveTab }) => {
 
               return (
                 <div key={product.id} className="product-card glass-card">
-                  {/* Image container */}
+                  {/* Image / Video container */}
                   <div className="product-image-container">
-                    <img src={product.image} alt={product.name} />
+                    <MediaDisplay src={product.image} video={product.video} alt={product.name} />
                     <div className="image-overlay-actions">
                       <button 
                         className="quick-view-btn"
@@ -237,7 +238,13 @@ export const ProductGrid = ({ setActiveTab }) => {
               </div>
 
               <div className="spec-modal-body">
-                <img src={selectedProductModal.image} alt={selectedProductModal.name} className="spec-modal-img" />
+                <MediaDisplay
+                  src={selectedProductModal.image}
+                  video={selectedProductModal.video}
+                  alt={selectedProductModal.name}
+                  className="spec-modal-img"
+                  showControls
+                />
                 <p className="modal-full-desc">{selectedProductModal.shortDesc}</p>
 
                 <h4>Especificaciones & Características:</h4>
